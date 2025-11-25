@@ -8,7 +8,7 @@ function App() {
       </header>
 
       <div className="max-w-3xl mx-auto bg-white shadow-lg rounded mt-10 p-10">
-        <BudgetForm/>
+        <BudgetForm />
       </div>
 
     </>
