@@ -1,26 +1,28 @@
-import { useState, type ChangeEvent, type FormEvent} from "react"
+import { useState, type ChangeEvent, type FormEvent } from "react"
 import { categories } from "../data/categories"
 import DatePicker from 'react-date-picker';
 import 'react-date-picker/dist/DatePicker.css';
 import 'react-calendar/dist/Calendar.css';
 import type { DraftExpense, Value } from "../types";
 import ErrorMessage from "./ErrorMessage";
+import { useBudget } from "../hooks/useBudget";
 
 
 export default function ExpenseForm() {
 
     const [expense, setExpense] = useState<DraftExpense>({
-        amount:  0,
+        amount: 0,
         expenseName: "",
         category: "",
         date: new Date()
     })
 
     const [error, setError] = useState("");
+    const { dispatch } = useBudget();
 
 
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const {name, value} = e.target;
+        const { name, value } = e.target;
         const isAmountField = ["amount"].includes(name);;
 
         setExpense({
@@ -29,23 +31,26 @@ export default function ExpenseForm() {
         })
     }
 
-    const handleChangeDate = (value: Value) =>{
+    const handleChangeDate = (value: Value) => {
         setExpense({
             ...expense,
             date: value
         })
     }
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>)=>{
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        
+
         //validar
-        if(Object.values(expense).includes("")){
+        if (Object.values(expense).includes("")) {
             setError("Todos los campos son obligatorios");
             return
         }
 
-        
+        //agregar el gasto
+        dispatch({ type: "add-expense", payload: { expense } });
+
+
     }
 
 
@@ -99,7 +104,7 @@ export default function ExpenseForm() {
 
             <div className="flex flex-col gap-2">
                 <label htmlFor="" className="text-xl">Fecha Gasto:</label>
-                <DatePicker className="bg-slate-100 p-2 border-0" value={expense.date}  onChange={handleChangeDate}/>
+                <DatePicker className="bg-slate-100 p-2 border-0" value={expense.date} onChange={handleChangeDate} />
             </div>
 
 
