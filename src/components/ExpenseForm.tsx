@@ -18,12 +18,14 @@ export default function ExpenseForm() {
     })
 
     const [error, setError] = useState("");
-    const { dispatch, state } = useBudget();
+    const [previousAmount, setPreviosAmount] = useState(0);
+    const { dispatch, state, remainingBudget } = useBudget();
 
     useEffect(() => {
         if (state.editingId) {
             const editingExpense = state.expenses.filter(currentExpense => currentExpense.id === state.editingId)[0];
             setExpense(editingExpense)
+            setPreviosAmount(editingExpense.amount);
         }
     }, [state.editingId])
 
@@ -54,6 +56,13 @@ export default function ExpenseForm() {
             return
         }
 
+        //validar presupuesto limite
+        if ((expense.amount - previousAmount) > remainingBudget) {
+            setError("El gasto excede el presupuesto disponible");
+            return
+        }
+
+
         //agregar  o actualizar el gasto
         if (state.editingId) {
             dispatch({ type: "update-expense", payload: { expense: { id: state.editingId, ...expense } } })
@@ -68,12 +77,13 @@ export default function ExpenseForm() {
             category: "",
             date: new Date()
         })
+        setPreviosAmount(0);
     }
 
 
     return (
         <form className="space-y-5" onSubmit={handleSubmit}>
-            <legend className="uppercase text-center text-2xl font-black border-b-4 border-blue-500 py-2">{state.editingId ? "Guardar Cambios":"Nuevo Gasto"}</legend>
+            <legend className="uppercase text-center text-2xl font-black border-b-4 border-blue-500 py-2">{state.editingId ? "Guardar Cambios" : "Nuevo Gasto"}</legend>
 
             {error && <ErrorMessage>{error}</ErrorMessage>}
 
@@ -126,7 +136,7 @@ export default function ExpenseForm() {
 
 
 
-            <input type="submit" value={state.editingId ? "Guardar Cambios":"Registrar Gasto"} className="bg-blue-600 cursor-pointer w-full p-2 text-white uppercase font-bold rounded-lg" />
+            <input type="submit" value={state.editingId ? "Guardar Cambios" : "Registrar Gasto"} className="bg-blue-600 cursor-pointer w-full p-2 text-white uppercase font-bold rounded-lg" />
 
         </form>
     )
