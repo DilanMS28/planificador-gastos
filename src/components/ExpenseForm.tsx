@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from "react"
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react"
 import { categories } from "../data/categories"
 import DatePicker from 'react-date-picker';
 import 'react-date-picker/dist/DatePicker.css';
@@ -18,7 +18,14 @@ export default function ExpenseForm() {
     })
 
     const [error, setError] = useState("");
-    const { dispatch } = useBudget();
+    const { dispatch, state } = useBudget();
+
+    useEffect(() => {
+        if (state.editingId) {
+            const editingExpense = state.expenses.filter(currentExpense => currentExpense.id === state.editingId)[0];
+            setExpense(editingExpense)
+        }
+    }, [state.editingId])
 
 
     const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -47,8 +54,12 @@ export default function ExpenseForm() {
             return
         }
 
-        //agregar el gasto
-        dispatch({ type: "add-expense", payload: { expense } });
+        //agregar  o actualizar el gasto
+        if (state.editingId) {
+            dispatch({ type: "update-expense", payload: { expense: { id: state.editingId, ...expense } } })
+        } else {
+            dispatch({ type: "add-expense", payload: { expense } });
+        }
 
         //reiniciar el state
         setExpense({
@@ -62,7 +73,7 @@ export default function ExpenseForm() {
 
     return (
         <form className="space-y-5" onSubmit={handleSubmit}>
-            <legend className="uppercase text-center text-2xl font-black border-b-4 border-blue-500 py-2">Nuevo Gasto</legend>
+            <legend className="uppercase text-center text-2xl font-black border-b-4 border-blue-500 py-2">{state.editingId ? "Guardar Cambios":"Nuevo Gasto"}</legend>
 
             {error && <ErrorMessage>{error}</ErrorMessage>}
 
@@ -115,7 +126,7 @@ export default function ExpenseForm() {
 
 
 
-            <input type="submit" value={"Registrar Gasto"} className="bg-blue-600 cursor-pointer w-full p-2 text-white uppercase font-bold rounded-lg" />
+            <input type="submit" value={state.editingId ? "Guardar Cambios":"Registrar Gasto"} className="bg-blue-600 cursor-pointer w-full p-2 text-white uppercase font-bold rounded-lg" />
 
         </form>
     )
