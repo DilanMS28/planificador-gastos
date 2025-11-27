@@ -5,7 +5,8 @@ export type BudgetActions =
   | { type: "add-budget"; payload: { budget: number } }
   | { type: "show-modal" }
   | { type: "hide-modal" }
-  | { type: "add-expense"; payload: { expense: DraftExpense } };
+  | { type: "add-expense"; payload: { expense: DraftExpense } }
+  | { type: "remove-expense"; payload: {id: Expense["id"]}}
 
 export type BudgetState = {
   budget: number;
@@ -19,11 +20,11 @@ export const initialState: BudgetState = {
   expenses: [],
 };
 
-const createExpense = (draftExpense: DraftExpense) : Expense => {
-    return {
-        ...draftExpense,
-        id: uuidv4()
-    }
+const createExpense = (draftExpense: DraftExpense): Expense => {
+  return {
+    ...draftExpense,
+    id: uuidv4(),
+  };
 };
 
 export const budgetReducer = (
@@ -58,6 +59,13 @@ export const budgetReducer = (
       expenses: [...state.expenses, expense],
       modal: false,
     };
+  }
+
+  if(action.type === "remove-expense"){
+    return {
+      ...state,
+      expenses: state.expenses.filter( exp => exp.id !== action.payload.id)
+    }
   }
 
   return state;
